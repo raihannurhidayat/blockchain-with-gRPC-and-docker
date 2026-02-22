@@ -72,10 +72,18 @@ Proyek ini mensimulasikan jaringan blockchain Proof-of-Work terdistribusi menggu
 Log simulasi disimpan di `logs/simulation_data.csv`.
 
 1.  **Jalankan Analisis:**
+
     ```bash
     python tools/analyze_results.py
     ```
+
     Menghitung Speedup (Peningkatan Kecepatan), Throughput, Latency (Latensi), dan menyimpan plot ke `logs/growth_plot.png`.
+
+2.  **Jalankan Perbandingan:**
+    ```bash
+    python tools/plot_comparison.py
+    ```
+    Membuat grafik perbandingan antara sequential dan parallel, menyimpan plot ke `logs/final_comparison_analysis.png`.
 
 ## Struktur Proyek
 

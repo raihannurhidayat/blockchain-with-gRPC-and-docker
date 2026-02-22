@@ -10,18 +10,15 @@ import logging
 import random
 from concurrent import futures
 
-# Add project root to sys.path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import grpc
 import protos.blockchain_pb2 as pb2
 import protos.blockchain_pb2_grpc as pb2_grpc
 
-# Configuration
-DIFFICULTY = 4  # Number of leading zeros
+DIFFICULTY = 4
 LOG_FILE = "/logs/simulation_data.csv"
 
-# Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 class InternalBlock:
@@ -55,7 +52,7 @@ class BlockchainNode(pb2_grpc.BlockchainNodeServicer):
     def __init__(self, node_id, port, peers):
         self.node_id = node_id
         self.port = port
-        self.peers = peers  # List of "host:port" strings
+        self.peers = peers
         self.chain = [self.create_genesis_block()]
         self.pending_transactions = []
         self.lock = threading.Lock()
@@ -101,8 +98,6 @@ class BlockchainNode(pb2_grpc.BlockchainNodeServicer):
             if not request.hash.startswith('0' * DIFFICULTY):
                  return pb2.Ack(success=False, message="Invalid PoW")
 
-            # In a real blockchain, we'd validate transactions and previous hash heavily
-            # Here we accept longest chain
             
             logging.info(f"Received block {request.index} from {request.miner_id}")
             self.log_event("Block Received", f"Block {request.index} Hash {request.hash[:8]}")
@@ -130,7 +125,7 @@ class BlockchainNode(pb2_grpc.BlockchainNodeServicer):
         return pb2.Ack(success=True, message="Block accepted")
 
     def BroadcastTransaction(self, request, context):
-        # Same as SubmitTransaction basically, but this is node-to-node
+        
         return self.SubmitTransaction(request, context)
 
     # --- Networking ---
@@ -141,7 +136,7 @@ class BlockchainNode(pb2_grpc.BlockchainNodeServicer):
                     stub = pb2_grpc.BlockchainNodeStub(channel)
                     stub.BroadcastTransaction(tx_proto)
             except:
-                pass # Peer might be down
+                pass 
 
     def broadcast_block(self, block_proto):
         for peer in self.peers:
@@ -161,7 +156,6 @@ class BlockchainNode(pb2_grpc.BlockchainNodeServicer):
             
             with self.lock:
                 last_block = self.chain[-1]
-                # Deep copy pending txs to mine
                 txs_to_mine = list(self.pending_transactions)
             
             new_index = last_block.index + 1
@@ -170,13 +164,11 @@ class BlockchainNode(pb2_grpc.BlockchainNodeServicer):
             
             # Mining (PoW)
             while not self.mining_event.is_set():
-                # Check simple condition to stop wasteful compute if chain updated
                 
                 temp_block = InternalBlock(new_index, last_block.hash, new_timestamp, txs_to_mine, new_nonce)
                 if temp_block.hash.startswith('0' * DIFFICULTY):
-                    # Block Found!
+                    
                     with self.lock:
-                        # Double check we haven't been beaten
                         if self.chain[-1].index >= new_index:
                             break 
                         
@@ -192,11 +184,10 @@ class BlockchainNode(pb2_grpc.BlockchainNodeServicer):
                         proto_block = temp_block.to_proto(self.node_id)
                         threading.Thread(target=self.broadcast_block, args=(proto_block,)).start()
                     
-                    break # Restart loop for next block
+                    break 
                 
                 new_nonce += 1
                 if new_nonce % 10000 == 0:
-                     # Yield to allow thread switch or event check
                      time.sleep(0.001)
 
 def serve():
@@ -211,7 +202,6 @@ def serve():
     server.add_insecure_port(f'[::]:{port}')
     server.start()
     
-    # Start mining thread
     miner_thread = threading.Thread(target=node.mine)
     miner_thread.start()
     
@@ -224,10 +214,7 @@ def serve():
         miner_thread.join()
 
 if __name__ == '__main__':
-    # Initialize logs file header if not exists (only by one node or setup script)
-    # Ideally should be done by orchestrator, but we can check if empty
     if not os.path.exists(LOG_FILE):
-         # This is racey in docker, but let's assume orchestrator handles or we append
          pass
          
     serve()

@@ -2,10 +2,10 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import sys
 import os
-import json  # <--- Tambahan untuk fitur history
+import json 
 
 LOG_FILE = "logs/simulation_data.csv"
-HISTORY_FILE = "logs/benchmark_history.json" # <--- File database history
+HISTORY_FILE = "logs/benchmark_history.json" 
 
 def analyze():
     # 1. Cek File
@@ -27,7 +27,6 @@ def analyze():
         print("Data kosong.")
         return
 
-    # Hitung Jumlah Node Aktif (Penting untuk Key Database)
     active_nodes = df["NodeID"].nunique()
     print(f"Jumlah Node Terdeteksi       : {active_nodes} Node")
 
@@ -50,7 +49,6 @@ def analyze():
     # --- BAGIAN 2: TRANSAKSI & TPS (LOGIKA BARU) ---
     tx_logs = df[df["Event"].str.contains("Transaction", case=False, na=False)]
     
-    # Inisialisasi variabel default agar tidak error jika kosong
     real_tps = 0
     tx_duration = 0
     unique_tx_count = 0
@@ -113,7 +111,6 @@ def analyze():
                 data_history = {}
 
         # 2. Update data (Key = Jumlah Node)
-        # Ini menjamin tidak ada duplikat data untuk jumlah node yang sama.
         node_key = str(active_nodes)
         
         data_history[node_key] = {

@@ -14,8 +14,6 @@ def generate_graphs():
     with open(HISTORY_FILE, "r") as f:
         data = json.load(f)
 
-    # Konversi ke List dan Sort berdasarkan jumlah node (1, 2, 4, 8...)
-    # Agar grafik garisnya urut
     sorted_nodes = sorted([int(k) for k in data.keys()])
     
     # Siapkan List untuk Sumbu X dan Y
@@ -43,7 +41,7 @@ def generate_graphs():
         record = data[str(n)]
         
         t_paralel = record["duration"]
-        p = n # Jumlah prosesor/node
+        p = n 
         
         # Rumus Speedup: S = T_seq / T_par
         s = t_sequential / t_paralel

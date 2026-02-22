@@ -5,7 +5,6 @@ import uuid
 import random
 import grpc
 
-# Add project root to sys.path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import protos.blockchain_pb2 as pb2
@@ -35,7 +34,7 @@ def run():
             except grpc.RpcError as e:
                 print(f"RPC failed: {e}")
             
-            time.sleep(0.1) # Throttle slightly
+            time.sleep(0.1)
 
 if __name__ == '__main__':
     run()
